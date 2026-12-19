@@ -195,12 +195,16 @@ export default function SpatialCanvas({
     }
 
     if (toolMode === "draw" && !readOnly) {
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
       const pt = screenToCanvas(e.clientX, e.clientY);
       setInteraction({ kind: "draw", points: [pt] });
       return;
     }
 
     if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.canvasBg === "true") {
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
       onSelectIds([]);
       setConnectFromId(null);
       const pt = screenToCanvas(e.clientX, e.clientY);
@@ -267,6 +271,7 @@ export default function SpatialCanvas({
     block: Block,
     handle: "se" | "sw" | "ne" | "nw"
   ) {
+    e.preventDefault();
     e.stopPropagation();
     if (readOnly || settings.lockLayout) return;
     onBeforeMutate();
@@ -418,6 +423,7 @@ export default function SpatialCanvas({
       onDrop={handleDrop}
       className={cn(
         "relative flex-1 overflow-hidden bg-[#F4F4F5]",
+        interaction.kind !== "none" && "select-none",
         settings.dotGrid && "ag-dot-grid",
         spaceDown && "cursor-grab active:cursor-grabbing",
         toolMode === "draw" && "cursor-crosshair",
