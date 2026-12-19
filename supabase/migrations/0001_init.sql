@@ -282,8 +282,32 @@ as $$
 $$;
 
 -- -----------------------------------------------------------------------------
--- 3. ROW LEVEL SECURITY (RLS) — STRICT PRIVATE BY DEFAULT
+-- 3. TABLE GRANTS & ROW LEVEL SECURITY (RLS) — STRICT PRIVATE BY DEFAULT
 -- -----------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on
+  public.workspaces,
+  public.profiles,
+  public.boards,
+  public.board_members,
+  public.blocks,
+  public.block_connections,
+  public.comments,
+  public.assets,
+  public.integrations,
+  public.api_tokens
+to authenticated;
+
+grant select on
+  public.boards,
+  public.blocks,
+  public.block_connections,
+  public.comments
+to anon;
+
+grant insert on public.comments to anon;
 
 alter table public.profiles enable row level security;
 alter table public.workspaces enable row level security;
