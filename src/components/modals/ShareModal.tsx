@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Globe, Lock, Trash2, UserPlus, X } from "lucide-react";
 import type { Board, BoardMember, BoardRole, ShareMode, SharePermission } from "@/types/ag";
 
@@ -38,6 +38,16 @@ export default function ShareModal({
 
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Exclude<BoardRole, "owner">>("editor");
+
+  useEffect(() => {
+    if (!open) return;
+    setSlug(board.slug);
+    setIsPublic(board.is_public);
+    setShareMode(board.share_mode);
+    setSharePermission(board.share_permission);
+    setExpiresAt(board.share_expires_at ? board.share_expires_at.slice(0, 10) : "");
+    setPasscode("");
+  }, [open, board]);
 
   if (!open) return null;
 

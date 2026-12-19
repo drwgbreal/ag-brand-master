@@ -139,6 +139,10 @@ export default function BoardWorkspace({
     settings_json: { ...DEFAULT_SETTINGS, ...(initialBoard.settings_json || {}) },
   });
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const blocksRef = useRef<Block[]>(blocks);
+  useEffect(() => {
+    blocksRef.current = blocks;
+  }, [blocks]);
   const [connections, setConnections] = useState<BlockConnection[]>(initialConnections);
   const [members, setMembers] = useState<BoardMember[]>(initialMembers);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -171,14 +175,17 @@ export default function BoardWorkspace({
     setFuture([]);
   }, []);
 
-  // Supabase Realtime channel (blocks, connections, presence, live cursors)
-  useEffect(() => {
-    const color =
+  const myColor = useMemo(
+    () =>
       CURSOR_COLORS[
         currentUser.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) %
           CURSOR_COLORS.length
-      ];
+      ],
+    [currentUser.id]
+  );
 
+  // Supabase Realtime channel (blocks, connections, presence, live cursors)
+  useEffect(() => {
     const channel = supabase.channel(`board:${board.id}`, {
       config: { presence: { key: currentUser.id } },
     });
@@ -250,7 +257,7 @@ export default function BoardWorkspace({
           await channel.track({
             userId: currentUser.id,
             name: currentUser.name,
-            color,
+            color: myColor,
           });
         }
       });
@@ -260,7 +267,7 @@ export default function BoardWorkspace({
       supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [board.id, currentUser.id, currentUser.name, supabase]);
+  }, [board.id, currentUser.id, currentUser.name, myColor, supabase]);
 
   const handleCursorBroadcast = useCallback(
     (x: number, y: number) => {
@@ -273,13 +280,13 @@ export default function BoardWorkspace({
         payload: {
           userId: currentUser.id,
           name: currentUser.name,
-          color: "#18181B",
+          color: myColor,
           x,
           y,
         },
       });
     },
-    [currentUser.id, currentUser.name]
+    [currentUser.id, currentUser.name, myColor]
   );
 
   // Upload helper -> `/api/upload` (Supabase Storage `ag-assets`)
@@ -362,35 +369,35 @@ export default function BoardWorkspace({
   const handleUpdateContent = useCallback(
     (blockId: string, patch: Record<string, unknown>) => {
       if (readOnly) return;
-      let nextContent: Record<string, unknown> | null = null;
-      setBlocks((prev) =>
-        prev.map((b) => {
-          if (b.id !== blockId) return b;
-          nextContent = { ...b.content_json, ...patch };
-          return { ...b, content_json: nextContent };
-        })
+      const target = blocksRef.current.find((b) => b.id === blockId);
+      if (!target) return;
+      const nextContent = { ...target.content_json, ...patch };
+      blocksRef.current = blocksRef.current.map((b) =>
+        b.id === blockId ? { ...b, content_json: nextContent } : b
       );
+      setBlocks(blocksRef.current);
 
       const existingTimer = contentTimersRef.current.get(blockId);
       if (existingTimer) clearTimeout(existingTimer);
       const timer = setTimeout(async () => {
-        if (!nextContent) return;
+        const latest = blocksRef.current.find((b) => b.id === blockId);
+        if (!latest) return;
         setSavingState("saving");
-        await supabase
+        const { error } = await supabase
           .from("blocks")
-          .update({ content_json: nextContent })
+          .update({ content_json: latest.content_json })
           .eq("id", blockId);
+        if (error) notify(error.message, "error");
         setSavingState("saved");
       }, 350);
       contentTimersRef.current.set(blockId, timer);
     },
-    [readOnly, supabase]
+    [notify, readOnly, supabase]
   );
 
   const handleMoveBlocks = useCallback(
     (updates: { id: string; x: number; y: number }[], commit: boolean) => {
       if (readOnly) return;
-      if (commit) pushHistory(blocks);
       const map = new Map(updates.map((u) => [u.id, u]));
       setBlocks((prev) =>
         prev.map((b) => {
@@ -404,28 +411,35 @@ export default function BoardWorkspace({
           updates.map((u) =>
             supabase.from("blocks").update({ x: u.x, y: u.y }).eq("id", u.id)
           )
-        ).then(() => setSavingState("saved"));
+        ).then((results) => {
+          const err = results.find((r) => r.error)?.error;
+          if (err) notify(err.message, "error");
+          setSavingState("saved");
+        });
       }
     },
-    [blocks, pushHistory, readOnly, supabase]
+    [notify, readOnly, supabase]
   );
 
   const handleResizeBlock = useCallback(
-    (id: string, width: number, height: number, commit: boolean) => {
+    (id: string, x: number, y: number, width: number, height: number, commit: boolean) => {
       if (readOnly) return;
       setBlocks((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, width, height } : b))
+        prev.map((b) => (b.id === id ? { ...b, x, y, width, height } : b))
       );
       if (commit) {
         setSavingState("saving");
         supabase
           .from("blocks")
-          .update({ width, height })
+          .update({ x, y, width, height })
           .eq("id", id)
-          .then(() => setSavingState("saved"));
+          .then(({ error }) => {
+            if (error) notify(error.message, "error");
+            setSavingState("saved");
+          });
       }
     },
-    [readOnly, supabase]
+    [notify, readOnly, supabase]
   );
 
   const handleTogglePublished = useCallback(
@@ -486,11 +500,15 @@ export default function BoardWorkspace({
       });
       const data = await res.json();
       if (res.ok && data.board?.id) {
-        handleUpdateContent(blockId, { childBoardId: data.board.id });
+        const target = blocksRef.current.find((b) => b.id === blockId);
+        const nextContent = { ...(target?.content_json || {}), childBoardId: data.board.id };
+        await supabase.from("blocks").update({ content_json: nextContent }).eq("id", blockId);
         router.push(`/board/${data.board.id}`);
+      } else {
+        notify(data.error || "Could not open sub-board.", "error");
       }
     },
-    [board.id, handleUpdateContent, readOnly, router]
+    [board.id, notify, readOnly, router, supabase]
   );
 
   const handleCreateConnection = useCallback(
@@ -597,13 +615,51 @@ export default function BoardWorkspace({
     notify("Moved to Unsorted Tray.");
   }, [notify, readOnly, selectedIds, supabase]);
 
+  const syncSnapshotToDb = useCallback(
+    async (prevBlocks: Block[], nextBlocks: Block[]) => {
+      const prevMap = new Map(prevBlocks.map((b) => [b.id, b]));
+      const changed = nextBlocks.filter((nb) => {
+        const pb = prevMap.get(nb.id);
+        return (
+          pb &&
+          (pb.x !== nb.x ||
+            pb.y !== nb.y ||
+            pb.width !== nb.width ||
+            pb.height !== nb.height ||
+            pb.z_index !== nb.z_index ||
+            pb.is_deleted !== nb.is_deleted ||
+            pb.is_unsorted !== nb.is_unsorted)
+        );
+      });
+      if (changed.length === 0) return;
+      await Promise.all(
+        changed.map((b) =>
+          supabase
+            .from("blocks")
+            .update({
+              x: b.x,
+              y: b.y,
+              width: b.width,
+              height: b.height,
+              z_index: b.z_index,
+              is_deleted: b.is_deleted,
+              is_unsorted: b.is_unsorted,
+            })
+            .eq("id", b.id)
+        )
+      );
+    },
+    [supabase]
+  );
+
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
     const previous = history[history.length - 1];
     setFuture((f) => [blocks, ...f]);
     setHistory((h) => h.slice(0, -1));
     setBlocks(previous);
-  }, [blocks, history]);
+    void syncSnapshotToDb(blocks, previous);
+  }, [blocks, history, syncSnapshotToDb]);
 
   const handleRedo = useCallback(() => {
     if (future.length === 0) return;
@@ -611,7 +667,8 @@ export default function BoardWorkspace({
     setHistory((h) => [...h, blocks]);
     setFuture((f) => f.slice(1));
     setBlocks(next);
-  }, [blocks, future]);
+    void syncSnapshotToDb(blocks, next);
+  }, [blocks, future, syncSnapshotToDb]);
 
   // Global keyboard shortcuts & clipboard image paste (Cmd/Ctrl+V)
   useEffect(() => {
@@ -783,6 +840,7 @@ export default function BoardWorkspace({
           readOnly={readOnly}
           canvasExportRef={canvasExportRef}
           onSelectIds={setSelectedIds}
+          onBeforeMutate={() => pushHistory(blocksRef.current)}
           onMoveBlocks={handleMoveBlocks}
           onResizeBlock={handleResizeBlock}
           onUpdateContent={handleUpdateContent}

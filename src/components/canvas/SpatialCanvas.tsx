@@ -35,8 +35,16 @@ interface SpatialCanvasProps {
   readOnly: boolean;
   canvasExportRef: React.RefObject<HTMLDivElement | null>;
   onSelectIds: (ids: string[]) => void;
+  onBeforeMutate: () => void;
   onMoveBlocks: (updates: { id: string; x: number; y: number }[], commit: boolean) => void;
-  onResizeBlock: (id: string, width: number, height: number, commit: boolean) => void;
+  onResizeBlock: (
+    id: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    commit: boolean
+  ) => void;
   onUpdateContent: (blockId: string, patch: Record<string, unknown>) => void;
   onTogglePublished: (blockId: string) => void;
   onUploadFile: (file: File) => Promise<{ publicUrl: string; assetId?: string } | null>;
@@ -88,6 +96,7 @@ export default function SpatialCanvas({
   readOnly,
   canvasExportRef,
   onSelectIds,
+  onBeforeMutate,
   onMoveBlocks,
   onResizeBlock,
   onUpdateContent,
@@ -244,6 +253,7 @@ export default function SpatialCanvas({
       .filter((b) => nextSelected.includes(b.id))
       .map((b) => ({ id: b.id, x: b.x, y: b.y }));
 
+    onBeforeMutate();
     setInteraction({
       kind: "move",
       startClientX: e.clientX,
@@ -259,6 +269,7 @@ export default function SpatialCanvas({
   ) {
     e.stopPropagation();
     if (readOnly || settings.lockLayout) return;
+    onBeforeMutate();
     setInteraction({
       kind: "resize",
       id: block.id,
@@ -295,9 +306,15 @@ export default function SpatialCanvas({
     } else if (interaction.kind === "resize") {
       const dx = (e.clientX - interaction.startClientX) / zoom;
       const dy = (e.clientY - interaction.startClientY) / zoom;
-      const width = Math.max(96, snap(interaction.origW + (interaction.handle.includes("e") ? dx : -dx)));
-      const height = Math.max(64, snap(interaction.origH + (interaction.handle.includes("s") ? dy : -dy)));
-      onResizeBlock(interaction.id, width, height, false);
+      const isEast = interaction.handle.includes("e");
+      const isSouth = interaction.handle.includes("s");
+      const rawW = interaction.origW + (isEast ? dx : -dx);
+      const rawH = interaction.origH + (isSouth ? dy : -dy);
+      const width = Math.max(96, snap(rawW));
+      const height = Math.max(64, snap(rawH));
+      const x = isEast ? interaction.origX : interaction.origX + (interaction.origW - width);
+      const y = isSouth ? interaction.origY : interaction.origY + (interaction.origH - height);
+      onResizeBlock(interaction.id, x, y, width, height, false);
     } else if (interaction.kind === "marquee") {
       setInteraction({ ...interaction, currX: pt.x, currY: pt.y });
     } else if (interaction.kind === "draw") {
@@ -313,7 +330,7 @@ export default function SpatialCanvas({
       onMoveBlocks(moved, true);
     } else if (interaction.kind === "resize") {
       const target = visibleBlocks.find((b) => b.id === interaction.id);
-      if (target) onResizeBlock(target.id, target.width, target.height, true);
+      if (target) onResizeBlock(target.id, target.x, target.y, target.width, target.height, true);
     } else if (interaction.kind === "marquee") {
       const minX = Math.min(interaction.startX, interaction.currX);
       const maxX = Math.max(interaction.startX, interaction.currX);
@@ -354,6 +371,16 @@ export default function SpatialCanvas({
 
     setInteraction({ kind: "none" });
   }
+
+  const pointerUpRef = useRef(handlePointerUp);
+  pointerUpRef.current = handlePointerUp;
+
+  useEffect(() => {
+    if (interaction.kind === "none") return;
+    const onWinUp = () => pointerUpRef.current();
+    window.addEventListener("pointerup", onWinUp);
+    return () => window.removeEventListener("pointerup", onWinUp);
+  }, [interaction.kind]);
 
   function handleWheel(e: React.WheelEvent<HTMLDivElement>) {
     if (e.ctrlKey || e.metaKey) {
