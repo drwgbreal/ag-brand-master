@@ -91,7 +91,7 @@ export default function LogoTesterBlock({
       <div
         onClick={() => !readOnly && !c.logoUrl && inputRef.current?.click()}
         className={cn(
-          "relative flex flex-1 items-center justify-center p-6 transition",
+          "ag-preserve-color relative flex flex-1 items-center justify-center p-6 transition",
           !isCustomHex && bg === "light" && "bg-white text-[#18181B]",
           !isCustomHex && bg === "dark" && "bg-[#18181B] text-white",
           !isCustomHex && bg === "checkerboard" && "ag-checkerboard text-[#18181B]",

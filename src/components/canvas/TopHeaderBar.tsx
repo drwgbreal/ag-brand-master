@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { BoardSettings, BreadcrumbItem, CollaboratorPresence } from "@/types/ag";
 import { cn } from "@/lib/utils";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface TopHeaderBarProps {
   title: string;
@@ -263,6 +264,8 @@ export default function TopHeaderBar({
             </div>
           )}
         </div>
+
+        <ThemeToggle className="h-[30px] w-[30px]" />
 
         <button
           onClick={onOpenSearch}

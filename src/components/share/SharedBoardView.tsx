@@ -5,6 +5,7 @@ import { Lock, Loader2, Play } from "lucide-react";
 import type { Block, FrameBlockContent } from "@/types/ag";
 import BlockRenderer from "@/components/blocks/BlockRenderer";
 import PresentMode from "@/components/modals/PresentMode";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export function PasscodeGate({ slug, title }: { slug: string; title: string }) {
   const [passcode, setPasscode] = useState("");
@@ -100,6 +101,7 @@ export default function SharedBoardView({
           <span className="hidden rounded-full bg-[#F4F4F5] px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#71717A] sm:inline">
             {shareMode === "frames_only" ? "Published Frames" : "Shared Board"}
           </span>
+          <ThemeToggle />
           <button
             onClick={() => setPresentOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#27272A]"

@@ -8,6 +8,7 @@
     height: 100%;
     background-color: #f4f4f5;
     color: #18181b;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 }
 
@@ -24,6 +25,161 @@
     linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ============================================================================
+   AG! Editorial Dark Mode
+   Gallery-grade neutral dark surfaces while preserving swatch chips,
+   uploaded photography, and intentional Logo Tester contrast backgrounds.
+   ============================================================================ */
+
+html.dark,
+html.dark body {
+  background-color: #0c0c0e;
+  color: #f4f4f5;
+  color-scheme: dark;
+}
+
+html.dark .ag-dot-grid {
+  background-image: radial-gradient(circle, rgba(244, 244, 245, 0.11) 1px, transparent 1px);
+}
+
+/* Neutral Backgrounds (skip elements explicitly marked .ag-preserve-color) */
+html.dark .bg-\[\#F4F4F5\]:not(.ag-preserve-color),
+html.dark .bg-\[\#F4F4F5\]\/70:not(.ag-preserve-color) {
+  background-color: #0c0c0e;
+}
+
+html.dark .bg-white:not(.ag-preserve-color) {
+  background-color: #161619;
+}
+
+html.dark .bg-white\/95:not(.ag-preserve-color),
+html.dark .bg-white\/90:not(.ag-preserve-color) {
+  background-color: rgba(22, 22, 25, 0.92);
+}
+
+html.dark .bg-white\/70:not(.ag-preserve-color) {
+  background-color: rgba(22, 22, 25, 0.72);
+}
+
+html.dark .bg-white\/40:not(.ag-preserve-color) {
+  background-color: rgba(22, 22, 25, 0.42);
+}
+
+html.dark .bg-\[\#FAFAFA\]:not(.ag-preserve-color),
+html.dark .bg-\[\#FAFAFA\]\/40:not(.ag-preserve-color) {
+  background-color: #1c1c20;
+}
+
+html.dark .bg-\[\#E4E4E7\]:not(.ag-preserve-color) {
+  background-color: #27272a;
+}
+
+html.dark .bg-\[\#D4D4D8\]:not(.ag-preserve-color) {
+  background-color: #3f3f46;
+}
+
+/* Primary Action Buttons & Active Tool Pills */
+html.dark .bg-\[\#18181B\]:not(.ag-preserve-color) {
+  background-color: #f4f4f5;
+}
+
+html.dark .bg-\[\#18181B\]:not(.ag-preserve-color).text-white {
+  color: #0c0c0e;
+}
+
+html.dark .hover\:bg-\[\#27272A\]:hover:not(.ag-preserve-color) {
+  background-color: #e4e4e7;
+}
+
+html.dark .hover\:bg-\[\#F4F4F5\]:hover:not(.ag-preserve-color) {
+  background-color: #222227;
+}
+
+/* Preserve Logo Tester white/black surfaces explicitly */
+html.dark .ag-preserve-color.bg-white {
+  background-color: #ffffff;
+  color: #18181b;
+}
+
+html.dark .ag-preserve-color.bg-\[\#18181B\] {
+  background-color: #18181b;
+  color: #ffffff;
+}
+
+/* Neutral Borders */
+html.dark .border-\[\#E4E4E7\],
+html.dark .border-\[\#E4E4E7\]\/80,
+html.dark .border-\[\#F4F4F5\] {
+  border-color: #27272a;
+}
+
+html.dark .border-\[\#D4D4D8\] {
+  border-color: #3f3f46;
+}
+
+html.dark .border-\[\#18181B\],
+html.dark .hover\:border-\[\#18181B\]:hover,
+html.dark .focus\:border-\[\#18181B\]:focus {
+  border-color: #e4e4e7;
+}
+
+html.dark .border-\[\#18181B\]\/40 {
+  border-color: rgba(244, 244, 245, 0.35);
+}
+
+html.dark .ring-\[\#18181B\] {
+  --tw-ring-color: #f4f4f5;
+}
+
+html.dark .ring-offset-\[\#F4F4F5\] {
+  --tw-ring-offset-color: #0c0c0e;
+}
+
+/* Neutral Typography */
+html.dark .text-\[\#18181B\]:not(.ag-preserve-color) {
+  color: #f4f4f5;
+}
+
+html.dark .text-\[\#27272A\]:not(.ag-preserve-color),
+html.dark .text-\[\#3F3F46\]:not(.ag-preserve-color) {
+  color: #e4e4e7;
+}
+
+html.dark .text-\[\#52525B\]:not(.ag-preserve-color) {
+  color: #a1a1aa;
+}
+
+html.dark .text-\[\#71717A\]:not(.ag-preserve-color) {
+  color: #8f8f99;
+}
+
+html.dark .text-\[\#A1A1AA\]:not(.ag-preserve-color) {
+  color: #71717a;
+}
+
+html.dark .hover\:text-\[\#18181B\]:hover:not(.ag-preserve-color) {
+  color: #f4f4f5;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+
+html.dark ::placeholder {
+  color: #71717a;
+}
+
+/* Shadows tuned for dark surfaces */
+html.dark .shadow-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .shadow-floating {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 /* Subtle editorial scrollbars */
@@ -43,4 +199,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(24, 24, 27, 0.3);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(244, 244, 245, 0.18);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 244, 245, 0.32);
 }

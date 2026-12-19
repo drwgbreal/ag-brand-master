@@ -24,6 +24,7 @@ import type { Board, TemplateDefinition } from "@/types/ag";
 import { createClient } from "@/lib/supabase/client";
 import { TEMPLATES } from "@/lib/templates";
 import { timeAgo } from "@/lib/utils";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface DashboardClientProps {
   workspaceName: string;
@@ -169,6 +170,7 @@ export default function DashboardClient({
           </button>
 
           <span className="hidden text-xs text-[#71717A] md:inline">{userEmail}</span>
+          <ThemeToggle />
           <button
             onClick={handleSignOut}
             title="Sign out"

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -49,7 +50,8 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="ag-dot-grid flex min-h-screen items-center justify-center px-4 py-12" style={{ backgroundSize: "24px 24px" }}>
+    <main className="ag-dot-grid relative flex min-h-screen items-center justify-center px-4 py-12" style={{ backgroundSize: "24px 24px" }}>
+      <ThemeToggle className="fixed right-4 top-4" />
       <div className="w-full max-w-[400px] rounded-2xl border border-[#E4E4E7] bg-white p-8 shadow-floating">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-3 font-serif text-5xl tracking-tight text-[#18181B]">
