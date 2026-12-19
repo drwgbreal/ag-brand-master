@@ -155,3 +155,26 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# netlify
+.netlify/
+
+# local env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# macos / logs
+.DS_Store
+*.log
