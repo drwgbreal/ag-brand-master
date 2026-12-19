@@ -33,6 +33,7 @@ export default function ImageBlock({
 }: ImageBlockProps) {
   const c = block.content_json as unknown as ImageBlockContent;
   const inputRef = useRef<HTMLInputElement>(null);
+  const downPosRef = useRef<{ x: number; y: number } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -194,9 +195,21 @@ export default function ImageBlock({
         <button
           type="button"
           disabled={readOnly || uploading}
-          onClick={() => inputRef.current?.click()}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FAFAFA] px-4 text-center text-[#71717A] transition hover:bg-[#F4F4F5]"
+          onPointerDown={(e) => {
+            downPosRef.current = { x: e.clientX, y: e.clientY };
+          }}
+          onClick={(e) => {
+            if (downPosRef.current) {
+              const dist = Math.hypot(
+                e.clientX - downPosRef.current.x,
+                e.clientY - downPosRef.current.y
+              );
+              downPosRef.current = null;
+              if (dist > 6) return;
+            }
+            inputRef.current?.click();
+          }}
+          className="flex h-full w-full cursor-grab flex-col items-center justify-center gap-2 bg-[#FAFAFA] px-4 text-center text-[#71717A] transition hover:bg-[#F4F4F5] active:cursor-grabbing"
         >
           {uploading ? (
             <Loader2 className="h-6 w-6 animate-spin text-[#52525B]" />

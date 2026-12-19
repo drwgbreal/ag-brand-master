@@ -1,7 +1,7 @@
 "use client";
 
 import type { Block, NoteBlockContent } from "@/types/ag";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Italic } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, GripHorizontal, Italic } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NoteBlockProps {
@@ -33,25 +33,31 @@ export default function NoteBlock({
         : "var(--font-sans), Inter, sans-serif";
 
   return (
-    <div className="group flex h-full w-full flex-col rounded-lg border border-[#E4E4E7] bg-white p-4 shadow-card">
+    <div className="group flex h-full w-full flex-col rounded-lg border border-[#E4E4E7] bg-white px-4 pb-4 pt-2 shadow-card">
       {!readOnly && (
         <div
-          onPointerDown={(e) => e.stopPropagation()}
-          className="mb-2 flex items-center justify-between gap-1 border-b border-[#F4F4F5] pb-1.5 opacity-0 transition group-hover:opacity-100"
+          className="mb-1.5 flex items-center justify-between gap-1 border-b border-[#F4F4F5] pb-1.5 opacity-60 transition group-hover:opacity-100"
         >
-          <select
-            value={preset}
-            onChange={(e) =>
-              onUpdateContent({ preset: e.target.value as NoteBlockContent["preset"] })
-            }
-            className="rounded bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-medium text-[#52525B] outline-none"
-          >
-            <option value="display">Display Heading</option>
-            <option value="subheading">Subheading</option>
-            <option value="body">Body Copy</option>
-          </select>
+          <div className="flex cursor-grab items-center gap-1 active:cursor-grabbing">
+            <GripHorizontal className="h-3.5 w-3.5 text-[#A1A1AA]" />
+            <select
+              value={preset}
+              onPointerDown={(e) => e.stopPropagation()}
+              onChange={(e) =>
+                onUpdateContent({ preset: e.target.value as NoteBlockContent["preset"] })
+              }
+              className="rounded bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-medium text-[#52525B] outline-none"
+            >
+              <option value="display">Display Heading</option>
+              <option value="subheading">Subheading</option>
+              <option value="body">Body Copy</option>
+            </select>
+          </div>
 
-          <div className="flex items-center gap-0.5">
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="flex items-center gap-0.5"
+          >
             <button
               onClick={() => onUpdateContent({ bold: !c.bold })}
               className={cn(

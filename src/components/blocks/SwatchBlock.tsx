@@ -46,6 +46,7 @@ export default function SwatchBlock({
   const [copied, setCopied] = useState<string | null>(null);
   const [compareHex, setCompareHex] = useState(c.compareHex || "#FFFFFF");
   const wheelRef = useRef<HTMLCanvasElement>(null);
+  const chipDownRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setHexDraft(hex);
@@ -116,14 +117,25 @@ export default function SwatchBlock({
       {/* Pantone-style Color Chip Top */}
       <button
         type="button"
+        onPointerDown={(e) => {
+          chipDownRef.current = { x: e.clientX, y: e.clientY };
+        }}
         onClick={(e) => {
           if (readOnly) return;
           e.stopPropagation();
+          if (chipDownRef.current) {
+            const dist = Math.hypot(
+              e.clientX - chipDownRef.current.x,
+              e.clientY - chipDownRef.current.y
+            );
+            chipDownRef.current = null;
+            if (dist > 6) return;
+          }
           setOpen((v) => !v);
         }}
-        className="min-h-[96px] flex-1 rounded-t-lg transition hover:brightness-[0.98]"
+        className="min-h-[96px] flex-1 cursor-grab rounded-t-lg transition hover:brightness-[0.98] active:cursor-grabbing"
         style={{ backgroundColor: hex }}
-        title={readOnly ? hex : "Click to edit color & check WCAG contrast"}
+        title={readOnly ? hex : "Drag to move · Click to edit color & contrast"}
       />
 
       {/* Metadata Footer */}
