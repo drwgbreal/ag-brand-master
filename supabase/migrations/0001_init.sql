@@ -338,7 +338,8 @@ create policy "workspaces_owner_all" on public.workspaces
 drop policy if exists "boards_select" on public.boards;
 create policy "boards_select" on public.boards
   for select using (
-    public.is_board_member(id, array['owner', 'editor', 'commenter', 'viewer'])
+    created_by = auth.uid()
+    or public.is_board_member(id, array['owner', 'editor', 'commenter', 'viewer'])
     or (
       is_public = true
       and share_passcode_hash is null
@@ -350,7 +351,6 @@ drop policy if exists "boards_insert" on public.boards;
 create policy "boards_insert" on public.boards
   for insert to authenticated with check (
     created_by = auth.uid()
-    and exists (select 1 from public.workspaces w where w.id = workspace_id and w.owner_id = auth.uid())
   );
 
 drop policy if exists "boards_update" on public.boards;
@@ -380,7 +380,8 @@ create policy "board_members_manage" on public.board_members
 drop policy if exists "blocks_select" on public.blocks;
 create policy "blocks_select" on public.blocks
   for select using (
-    public.is_board_member(board_id, array['owner', 'editor', 'commenter', 'viewer'])
+    created_by = auth.uid()
+    or public.is_board_member(board_id, array['owner', 'editor', 'commenter', 'viewer'])
     or (public.is_public_board_readable(board_id) and is_deleted = false and is_unsorted = false)
   );
 
