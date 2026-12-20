@@ -4,7 +4,9 @@ import {
   Camera,
   CheckSquare,
   Columns3,
+  FolderOpen,
   FolderPlus,
+  Image as ImageIcon,
   ImagePlus,
   Link2,
   MessageSquare,
@@ -32,6 +34,7 @@ interface LeftToolRailProps {
   onSetToolMode: (mode: CanvasToolMode) => void;
   onAddBlock: (type: BlockType) => void;
   onOpenImport: (tab?: "upload" | "url" | "arena" | "unsplash" | "pinterest") => void;
+  onOpenAssets: () => void;
   onOpenUploadFile: () => void;
   onOpenTrash: () => void;
 }
@@ -90,6 +93,7 @@ export default function LeftToolRail({
   onSetToolMode,
   onAddBlock,
   onOpenImport,
+  onOpenAssets,
   onOpenUploadFile,
   onOpenTrash,
 }: LeftToolRailProps) {
@@ -159,6 +163,12 @@ export default function LeftToolRail({
       {/* Brand Master Smart Blocks */}
       <div className="flex w-full flex-col gap-0.5">
         <ToolButton
+          icon={<ImageIcon className="h-4 w-4 stroke-[1.6]" />}
+          label="Photo"
+          draggableType="image"
+          onClick={() => onAddBlock("image")}
+        />
+        <ToolButton
           icon={<Palette className="h-4 w-4 stroke-[1.6]" />}
           label="Swatch"
           draggableType="swatch"
@@ -196,8 +206,13 @@ export default function LeftToolRail({
       <div className="mt-auto flex w-full flex-col gap-0.5">
         <ToolButton
           icon={<ImagePlus className="h-4 w-4 stroke-[1.6]" />}
-          label="Image"
+          label="Import"
           onClick={() => onOpenImport("upload")}
+        />
+        <ToolButton
+          icon={<FolderOpen className="h-4 w-4 stroke-[1.6]" />}
+          label="Assets"
+          onClick={onOpenAssets}
         />
         <ToolButton
           icon={<Paperclip className="h-4 w-4 stroke-[1.6]" />}

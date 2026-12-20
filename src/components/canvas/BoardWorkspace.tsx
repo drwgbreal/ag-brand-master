@@ -20,6 +20,7 @@ import TopHeaderBar from "./TopHeaderBar";
 import UnsortedTray from "./UnsortedTray";
 import SpatialCanvas from "./SpatialCanvas";
 import ImportDrawer, { type ImportTab } from "@/components/modals/ImportDrawer";
+import AssetLibraryModal from "@/components/modals/AssetLibraryModal";
 import ShareModal from "@/components/modals/ShareModal";
 import PresentMode from "@/components/modals/PresentMode";
 import ExportModal from "@/components/modals/ExportModal";
@@ -158,6 +159,7 @@ export default function BoardWorkspace({
   // Modals
   const [importOpen, setImportOpen] = useState(false);
   const [importTab, setImportTab] = useState<ImportTab>("upload");
+  const [assetsOpen, setAssetsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [presentOpen, setPresentOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -272,7 +274,7 @@ export default function BoardWorkspace({
   const handleCursorBroadcast = useCallback(
     (x: number, y: number) => {
       const now = Date.now();
-      if (!channelRef.current || now - lastCursorSentRef.current < 80) return;
+      if (!channelRef.current || now - lastCursorSentRef.current < 120) return;
       lastCursorSentRef.current = now;
       channelRef.current.send({
         type: "broadcast",
@@ -825,6 +827,7 @@ export default function BoardWorkspace({
             setImportTab(tab);
             setImportOpen(true);
           }}
+          onOpenAssets={() => setAssetsOpen(true)}
           onOpenUploadFile={() => fileUploadRef.current?.click()}
           onOpenTrash={() => setTrashOpen(true)}
         />
@@ -898,6 +901,30 @@ export default function BoardWorkspace({
         }
         onInsertLink={(data) => createBlock("link", undefined, undefined, data)}
         onUploadFile={(f) => uploadFile(f, "upload")}
+        onNotify={notify}
+      />
+
+      <AssetLibraryModal
+        open={assetsOpen}
+        boardId={board.id}
+        onClose={() => setAssetsOpen(false)}
+        onInsertAsset={(asset) => {
+          if (asset.mime_type.startsWith("image/")) {
+            createBlock("image", undefined, undefined, {
+              url: asset.public_url,
+              assetId: asset.id,
+            });
+          } else {
+            const filename =
+              asset.storage_path.split("/").pop()?.replace(/^\d+-/, "") || "file";
+            createBlock("file", undefined, undefined, {
+              url: asset.public_url,
+              filename,
+              mimeType: asset.mime_type,
+              sizeBytes: asset.size_bytes,
+            });
+          }
+        }}
         onNotify={notify}
       />
 

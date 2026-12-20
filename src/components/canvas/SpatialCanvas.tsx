@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
@@ -123,23 +123,40 @@ export default function SpatialCanvas({
   const [interaction, setInteraction] = useState<InteractionState>({ kind: "none" });
   const [connectFromId, setConnectFromId] = useState<string | null>(null);
 
-  const visibleBlocks = blocks.filter((b) => {
-    if (b.is_deleted || b.is_unsorted) return false;
-    if (settings.hidePrivateFrames && b.type === "frame" && !b.is_published) return false;
-    return true;
-  });
+  const visibleBlocks = useMemo(
+    () =>
+      blocks.filter((b) => {
+        if (b.is_deleted || b.is_unsorted) return false;
+        if (settings.hidePrivateFrames && b.type === "frame" && !b.is_published) return false;
+        return true;
+      }),
+    [blocks, settings.hidePrivateFrames]
+  );
 
-  const allSwatches = visibleBlocks
-    .filter((b) => b.type === "swatch")
-    .map((b) => ({
-      id: b.id,
-      name: String((b.content_json as { name?: string }).name || "Color"),
-      hex: String((b.content_json as { hex?: string }).hex || "#CCCED2"),
-    }));
+  const sortedBlocks = useMemo(
+    () => [...visibleBlocks].sort((a, b) => a.z_index - b.z_index),
+    [visibleBlocks]
+  );
 
-  const activeTypo = visibleBlocks.find((b) => b.type === "typography")?.content_json as
-    | { headingFont?: string; bodyFont?: string }
-    | undefined;
+  const allSwatches = useMemo(
+    () =>
+      visibleBlocks
+        .filter((b) => b.type === "swatch")
+        .map((b) => ({
+          id: b.id,
+          name: String((b.content_json as { name?: string }).name || "Color"),
+          hex: String((b.content_json as { hex?: string }).hex || "#CCCED2"),
+        })),
+    [visibleBlocks]
+  );
+
+  const activeTypo = useMemo(
+    () =>
+      visibleBlocks.find((b) => b.type === "typography")?.content_json as
+        | { headingFont?: string; bodyFont?: string }
+        | undefined,
+    [visibleBlocks]
+  );
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -502,8 +519,9 @@ export default function SpatialCanvas({
         ref={canvasExportRef}
         data-canvas-bg="true"
         style={{
-          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           transformOrigin: "0 0",
+          willChange: "transform",
         }}
         className="absolute left-0 top-0 h-[4000px] w-[4000px]"
       >
@@ -570,9 +588,7 @@ export default function SpatialCanvas({
         </svg>
 
         {/* Spatial Blocks */}
-        {visibleBlocks
-          .sort((a, b) => a.z_index - b.z_index)
-          .map((block) => {
+        {sortedBlocks.map((block) => {
             const isSelected = selectedIds.includes(block.id);
             const isConnectStart = connectFromId === block.id;
             return (
@@ -589,7 +605,7 @@ export default function SpatialCanvas({
                   zIndex: block.type === "frame" ? Math.min(block.z_index, 0) : block.z_index + 1,
                 }}
                 className={cn(
-                  "rounded-lg transition-shadow",
+                  "rounded-lg",
                   isSelected && "ring-2 ring-[#18181B] ring-offset-2 ring-offset-[#F4F4F5]",
                   isConnectStart && "ring-2 ring-emerald-500 ring-offset-2"
                 )}

@@ -83,6 +83,12 @@ export interface Attribution {
   license?: string;
 }
 
+export interface ImageBlockCrop {
+  x: number; // 0 to 100 (%) horizontal focal point
+  y: number; // 0 to 100 (%) vertical focal point
+  zoom: number; // 1 to 3 scale factor
+}
+
 export interface ImageBlockContent {
   url?: string;
   assetId?: string;
@@ -90,6 +96,7 @@ export interface ImageBlockContent {
   fit?: "cover" | "contain";
   lockAspect?: boolean;
   aspectRatio?: number;
+  crop?: ImageBlockCrop;
   placeholderLabel?: string;
   attribution?: Attribution;
 }

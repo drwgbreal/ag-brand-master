@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   CloudUpload,
+  Crop,
   Loader2,
   Lock,
   Maximize2,
@@ -10,8 +11,9 @@ import {
   Palette,
   Unlock,
 } from "lucide-react";
-import type { Block, ImageBlockContent } from "@/types/ag";
+import type { Block, ImageBlockContent, ImageBlockCrop } from "@/types/ag";
 import { extractPaletteFromImageUrl, type ExtractedSwatch } from "@/lib/color-extract";
+import ImageCropModal from "@/components/modals/ImageCropModal";
 import { cn } from "@/lib/utils";
 
 interface ImageBlockProps {
@@ -37,6 +39,7 @@ export default function ImageBlock({
   const [uploading, setUploading] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [cropOpen, setCropOpen] = useState(false);
 
   async function handleFiles(files: FileList | null) {
     if (!files?.[0] || readOnly) return;
@@ -72,13 +75,20 @@ export default function ImageBlock({
   }
 
   const fit = c.fit || "cover";
+  const crop: ImageBlockCrop = c.crop || { x: 50, y: 50, zoom: 1 };
 
   return (
     <div
       className={cn(
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-lg border bg-white shadow-card transition",
+        "group relative flex h-full w-full flex-col overflow-hidden rounded-lg border bg-white shadow-card",
         dragOver ? "border-[#18181B] ring-2 ring-[#18181B]/10" : "border-[#E4E4E7]"
       )}
+      onDoubleClick={(e) => {
+        if (!readOnly && c.url) {
+          e.stopPropagation();
+          setCropOpen(true);
+        }
+      }}
       onDragOver={(e) => {
         if (readOnly) return;
         e.preventDefault();
@@ -115,10 +125,27 @@ export default function ImageBlock({
                 "h-full w-full select-none",
                 fit === "contain" ? "object-contain" : "object-cover"
               )}
+              style={{
+                objectPosition: `${crop.x}% ${crop.y}%`,
+                transform: crop.zoom > 1 ? `scale(${crop.zoom})` : undefined,
+                transformOrigin: `${crop.x}% ${crop.y}%`,
+              }}
             />
 
             {!readOnly && (
               <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-white/95 p-1 opacity-0 shadow-sm backdrop-blur transition group-hover:opacity-100">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCropOpen(true);
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  title="Crop & Reposition (or double-click photo)"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium text-[#18181B] hover:bg-[#F4F4F5]"
+                >
+                  <Crop className="h-3 w-3" />
+                  Crop
+                </button>
                 <button
                   onClick={handleExtractPalette}
                   disabled={extracting}
@@ -220,6 +247,20 @@ export default function ImageBlock({
             {uploading ? "Uploading to ag-assets..." : c.placeholderLabel || "Drop or click to upload"}
           </span>
         </button>
+      )}
+
+      {c.url && (
+        <ImageCropModal
+          open={cropOpen}
+          imageUrl={c.url}
+          initialCrop={c.crop}
+          initialFit={fit}
+          aspectRatio={block.width / Math.max(1, block.height)}
+          onClose={() => setCropOpen(false)}
+          onApply={(nextCrop, nextFit) =>
+            onUpdateContent({ crop: nextCrop, fit: nextFit })
+          }
+        />
       )}
     </div>
   );

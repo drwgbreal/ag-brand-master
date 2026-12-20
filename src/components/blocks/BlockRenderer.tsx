@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { Block } from "@/types/ag";
 import type { ExtractedSwatch } from "@/lib/color-extract";
 import ImageBlock from "./ImageBlock";
@@ -32,7 +33,7 @@ interface BlockRendererProps {
   onNotify: (msg: string, tone?: "info" | "error") => void;
 }
 
-export default function BlockRenderer({
+function BlockRenderer({
   block,
   allSwatches,
   headingFont,
@@ -134,3 +135,5 @@ export default function BlockRenderer({
       return null;
   }
 }
+
+export default memo(BlockRenderer);

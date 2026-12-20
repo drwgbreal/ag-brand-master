@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Camera,
   FolderKanban,
+  FolderOpen,
   Globe,
   Grid3x3,
   Layers,
@@ -25,6 +26,7 @@ import { createClient } from "@/lib/supabase/client";
 import { TEMPLATES } from "@/lib/templates";
 import { timeAgo } from "@/lib/utils";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import AssetLibraryModal from "@/components/modals/AssetLibraryModal";
 
 interface DashboardClientProps {
   workspaceName: string;
@@ -87,6 +89,7 @@ export default function DashboardClient({
   const [creatingId, setCreatingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [assetsOpen, setAssetsOpen] = useState(false);
 
   const rootBoards = boards.filter(
     (b) =>
@@ -155,6 +158,15 @@ export default function DashboardClient({
               className="w-52 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] py-1.5 pl-8 pr-3 text-xs text-[#18181B] outline-none transition focus:border-[#18181B] focus:bg-white"
             />
           </div>
+
+          <button
+            onClick={() => setAssetsOpen(true)}
+            title="Uploaded Files"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs font-medium text-[#52525B] transition hover:bg-[#F4F4F5] hover:text-[#18181B]"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Files</span>
+          </button>
 
           <button
             onClick={() => createFromTemplate("brand-mood-board", "Untitled Brand Mood Board")}
@@ -308,6 +320,8 @@ export default function DashboardClient({
           </div>
         </section>
       </main>
+
+      <AssetLibraryModal open={assetsOpen} onClose={() => setAssetsOpen(false)} />
     </div>
   );
 }
